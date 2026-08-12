@@ -56,7 +56,7 @@ def calculate_rankine_active_pressure(
     cos_phi = math.cos(phi_rad)
 
     if beta_rad == 0:  # terrapleno horizontal
-        ka = math.tan(math.pi/4 - phi_rad/2) ** 2
+        ka = (math.tan(math.pi/4 - phi_rad/2)) ** 2
     else:
         # Fórmula geral de Rankine para terrapleno inclinado
         discriminant = cos_beta**2 - cos_phi**2
