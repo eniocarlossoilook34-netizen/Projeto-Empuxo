@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Empuxo em Muro de Arrimo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            color: #333;
+        }
+
+        #container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        #canvas {
+            flex: 1;
+            background: #f0f2f5;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .control-section {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .control-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .results-section {
+            padding: 20px;
+            background: #f9f9f9;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .result-value {
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            color: #667eea;
+            text-align: right;
+        }
+
+        .legend {
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .legend-soil { background: #a0826d; }
+        .legend-water { background: #4a9fd8; }
+        .legend-force { background: #e74c3c; }
+
+        .info-box {
+            padding: 12px;
+            background: #fef3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #856404;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvas"></div>
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Configuração</h2>
+                <p>Rankine - Solo Não Coesivo</p>
+            </div>
+
+            <div class="control-section">
+                <h3>Geometria do Muro</h3>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Altura (H)</span>
+                        <span class="control-value"><span id="labelH">4.0</span> m</span>
+                    </div>
+                    <input type="range" id="sliderH" min="2" max="10" step="0.1" value="4">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Inclinação Terrapleno (β)</span>
+                        <span class="control-value"><span id="labelBeta">0</span>°</span>
+                    </div>
+                    <input type="range" id="sliderBeta" min="0" max="30" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Propriedades do Solo</h3>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Ângulo de Atrito (φ)</span>
+                        <span class="control-value"><span id="labelPhi">30</span>°</span>
+                    </div>
+                    <input type="range" id="sliderPhi" min="15" max="45" step="1" value="30">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Peso Específico (γ)</span>
+                        <span class="control-value"><span id="labelGamma">18</span> kN/m³</span>
+                    </div>
+                    <input type="range" id="sliderGamma" min="15" max="22" step="0.5" value="18">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Condições de Água</h3>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Nível d'Água (hw)</span>
+                        <span class="control-value"><span id="labelHw">0</span> m</span>
+                    </div>
+                    <input type="range" id="sliderHw" min="0" max="8" step="0.1" value="0">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Sobrecarga</h3>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Sobrecarga (q)</span>
+                        <span class="control-value"><span id="labelQ">0</span> kN/m²</span>
+                    </div>
+                    <input type="range" id="sliderQ" min="0" max="50" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h3 style="margin-bottom: 8px; color: #667eea;">Resultados</h3>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-soil"></div>
+                        <span>Empuxo Solo</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-water"></div>
+                        <span>Empuxo Água</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-force"></div>
+                        <span>Força Resultante</span>
+                    </div>
+                </div>
+
+                <div id="resultKa" class="result-item">
+                    <span class="result-label">Ka (coeficiente)</span>
+                    <span class="result-value">0.333</span>
+                </div>
+                <div id="resultSoilForce" class="result-item">
+                    <span class="result-label">Força Solo</span>
+                    <span class="result-value">48.0 kN/m</span>
+                </div>
+                <div id="resultWaterForce" class="result-item">
+                    <span class="result-label">Força Água</span>
+                    <span class="result-value">0.0 kN/m</span>
+                </div>
+                <div id="resultTotalForce" class="result-item">
+                    <span class="result-label">Força Total</span>
+                    <span class="result-value">48.0 kN/m</span>
+                </div>
+                <div id="resultCOP" class="result-item">
+                    <span class="result-label">Centro de Pressão</span>
+                    <span class="result-value">1.33 m</span>
+                </div>
+                <div id="resultMoment" class="result-item">
+                    <span class="result-label">Momento (base)</span>
+                    <span class="result-value">64.0 kN·m/m</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
