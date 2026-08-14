@@ -8,11 +8,11 @@
 [![Status](https://img.shields.io/badge/Status-Completo-brightgreen?style=flat-square)](README.md)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-## 📸 Interface
+## Interface
 
 ![Interface do Visualizador](assets/screenshot.png)
 
-## 🎯 Sobre o Projeto
+## Sobre o Projeto
 
 Aplicação de **engenharia civil** para portfólio que calcula e analisa empuxo em muros de arrimo com:
 
