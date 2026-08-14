@@ -1,4 +1,4 @@
-# 🏗️ Visualizador Interativo de Empuxo em Muro de Arrimo
+#  Visualizador Interativo de Empuxo em Muro de Arrimo
 
 > Aplicação web full-stack para cálculo e análise de empuxo em muros de contenção usando a **Teoria de Rankine**
 
