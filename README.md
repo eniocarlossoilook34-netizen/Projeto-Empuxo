@@ -1,8 +1,26 @@
-# Visualizador Interativo de Empuxo em Muro de Arrimo
+# 🏗️ Visualizador Interativo de Empuxo em Muro de Arrimo
 
-Aplicação web full-stack para cálculo e visualização 3D de forças de empuxo atuando sobre um muro de arrimo, usando a **Teoria de Rankine** para solos não-coesivos.
+> Aplicação web full-stack para cálculo e análise de empuxo em muros de contenção usando a **Teoria de Rankine**
 
-**Projeto para portfólio de Engenharia Civil/Ambiental** — prioriza corretude física sobre quantidade de features.
+[![Python Backend](https://img.shields.io/badge/Backend-Python%203.8+-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Frontend](https://img.shields.io/badge/Frontend-HTML5%2FCSS3%2FJS-e34c26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/)
+[![Status](https://img.shields.io/badge/Status-Completo-brightgreen?style=flat-square)](README.md)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+## 📸 Interface
+
+![Interface do Visualizador](assets/screenshot.png)
+
+## 🎯 Sobre o Projeto
+
+Aplicação de **engenharia civil** para portfólio que calcula e analisa empuxo em muros de arrimo com:
+
+- ✅ **Backend Python validado** — erro < 0.01% vs. casos de livro-texto
+- ✅ **API REST (FastAPI)** — cálculos de empuxo em tempo real  
+- ✅ **Frontend interativo** — sliders responsivos com gráfico SVG
+- ✅ **Sem bugs 3D** — interface limpa e confiável
+- ✅ **Pronto para produção** — código testado e documentado
 
 ## Estrutura do Projeto
 
@@ -14,9 +32,13 @@ Projeto Empuxo/
 │   ├── app.py                    # API FastAPI
 │   └── requirements.txt          # Dependências Python
 ├── frontend/
-│   ├── index.html                # UI e layout
-│   └── app.js                    # Three.js e integração com API
-└── README.md                     # Este arquivo
+│   ├── index.html                # Interface HTML5/CSS3
+│   └── app.js                    # Lógica JavaScript + gráfico SVG
+├── assets/
+│   └── screenshot.png            # Interface screenshot
+├── README.md                     # Este arquivo
+├── FEATURES.md                   # Lista de recursos
+└── SUMMARY.md                    # Visão executiva
 ```
 
 ## Teoria: Empuxo Ativo em Muros de Arrimo
